@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dogão do Brandão — Gestão de Estoque</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e0c;
+    --surface: #1a1916;
+    --surface2: #232119;
+    --border: #2e2b24;
+    --text: #f0ead8;
+    --muted: #7a7365;
+    --accent: #e8a020;
+    --accent2: #c9440f;
+
+    --red: #e03d3d;
+    --red-bg: #2a1515;
+    --red-border: #5a2020;
+    --yellow: #e8b020;
+    --yellow-bg: #2a2010;
+    --yellow-border: #5a4510;
+    --green: #3dbe6c;
+    --green-bg: #0f2a1a;
+    --green-border: #1a5a30;
+    --blue: #3d9be0;
+    --blue-bg: #102030;
+    --blue-border: #1a4060;
+
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #1a1410 0%, #0f0e0c 60%);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 68px;
+    gap: 16px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .logo-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .logo-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1.5px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .logo-sub {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    line-height: 1;
+    margin-top: 3px;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .badge-date {
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 20px;
+  }
+
+  /* MAIN LAYOUT */
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 24px;
+  }
+
+  .page-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 2px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .page-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 32px;
+  }
+
+  /* HEALTH BAR */
+  .health-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+
+  .health-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .health-score {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 64px;
+    line-height: 1;
+    color: var(--accent);
+    transition: color 0.4s;
+  }
+
+  .health-text {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .health-bar-wrap {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .health-bar-track {
+    height: 12px;
+    background: var(--surface2);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+
+  .health-bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    background: linear-gradient(90deg, var(--accent2) 0%, var(--accent) 50%, var(--green) 100%);
+    background-size: 400px 100%;
+    transition: width 0.8s cubic-bezier(.16,1,.3,1);
+    width: 0%;
+  }
+
+  .health-segments {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+  }
+
+  /* SUMMARY CARDS */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .summary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+
+  .summary-card:hover { transform: translateY(-2px); }
+  .summary-card.critical { border-color: var(--red-border); background: var(--red-bg); }
+  .summary-card.attention { border-color: var(--yellow-border); background: var(--yellow-bg); }
+  .summary-card.ok { border-color: var(--green-border); background: var(--green-bg); }
+  .summary-card.excess { border-color: var(--blue-border); background: var(--blue-bg); }
+
+  .summary-icon { font-size: 28px; margin-bottom: 8px; }
+  .summary-count {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 40px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .summary-card.critical .summary-count { color: var(--red); }
+  .summary-card.attention .summary-count { color: var(--yellow); }
+  .summary-card.ok .summary-count { color: var(--green); }
+  .summary-card.excess .summary-count { color: var(--blue); }
+
+  .summary-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  /* MAIN GRID */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* ESTOQUE TABLE */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .panel-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .panel-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 1.5px;
+    color: var(--text);
+  }
+
+  .panel-subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    color: #fff;
+  }
+  .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-danger {
+    background: var(--red-bg);
+    color: var(--red);
+    border: 1px solid var(--red-border);
+  }
+  .btn-danger:hover { background: var(--red); color: #fff; }
+
+  /* PRODUCT ROWS */
+  .product-row {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+  .product-row:last-child { border-bottom: none; }
+  .product-row:hover { background: rgba(255,255,255,0.02); }
+
+  .row-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .product-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .product-emoji { font-size: 22px; }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .badge-critical { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+  .badge-attention { background: var(--yellow-bg); color: var(--yellow); border: 1px solid var(--yellow-border); }
+  .badge-ok { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+  .badge-excess { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-border); }
+
+  .inputs-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 110px;
+  }
+
+  .input-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .input-field {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    width: 110px;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .input-field:focus { border-color: var(--accent); }
+  .input-field::placeholder { color: var(--muted); font-weight: 400; }
+
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 8px;
+    background: var(--surface2);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.6s cubic-bezier(.16,1,.3,1);
+  }
+  .fill-critical { background: var(--red); }
+  .fill-attention { background: var(--yellow); }
+  .fill-ok { background: var(--green); }
+  .fill-excess { background: var(--blue); }
+
+  .progress-pct {
+    font-size: 12px;
+    font-weight: 600;
+    min-width: 38px;
+    text-align: right;
+  }
+
+  .row-msg {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    padding-left: 2px;
+  }
+
+  /* SIDEBAR */
+  .sidebar { display: flex; flex-direction: column; gap: 16px; }
+
+  /* PRIORITY */
+  .priority-list { padding: 0 4px; }
+
+  .priority-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .priority-item:last-child { border-bottom: none; }
+
+  .priority-rank {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--accent);
+    width: 28px;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+
+  .priority-info { flex: 1; }
+  .priority-name { font-weight: 600; font-size: 14px; margin-bottom: 3px; }
+  .priority-need {
+    font-size: 12px;
+    color: var(--red);
+    font-weight: 500;
+  }
+  .priority-need.attention { color: var(--yellow); }
+
+  .priority-bar-track {
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 2px;
+    margin-top: 6px;
+    overflow: hidden;
+  }
+  .priority-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--accent2);
+    transition: width 0.6s;
+  }
+
+  /* RECOMMENDATIONS */
+  .rec-list { padding: 4px 0; }
+
+  .rec-item {
+    display: flex;
+    gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .rec-item:last-child { border-bottom: none; }
+
+  .rec-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .rec-text { color: var(--muted); }
+  .rec-text strong { color: var(--text); font-weight: 600; }
+
+  /* REPORT MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.82);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 20px;
+    overflow-y: auto;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    width: 100%;
+    max-width: 760px;
+    animation: slideUp 0.3s cubic-bezier(.16,1,.3,1);
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .modal-header {
+    padding: 24px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    letter-spacing: 1.5px;
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 22px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+    transition: color 0.2s, background 0.2s;
+  }
+  .modal-close:hover { color: var(--text); background: var(--surface2); }
+
+  .modal-body { padding: 28px; }
+
+  .report-section { margin-bottom: 28px; }
+
+  .report-section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 1.5px;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+  }
+
+  .report-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .report-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+  }
+
+  .report-item-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .report-item-value { font-size: 14px; font-weight: 600; }
+
+  .report-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .report-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+    padding: 10px 14px;
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+  }
+  .report-list .li-icon { flex-shrink: 0; font-size: 15px; }
+
+  .modal-footer {
+    padding: 20px 28px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+
+  /* CHART-LIKE VISUAL */
+  .mini-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 80px;
+    padding: 0 20px 0;
+  }
+
+  .chart-bar-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+
+  .chart-bar {
+    width: 100%;
+    border-radius: 4px 4px 0 0;
+    transition: height 0.7s cubic-bezier(.16,1,.3,1);
+    min-height: 4px;
+  }
+
+  .chart-label { font-size: 9px; color: var(--muted); text-align: center; }
+
+  .section-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 8px 0;
+  }
+
+  /* CHART PANEL */
+  .chart-panel { padding-bottom: 16px; }
+
+  .chart-header {
+    padding: 16px 20px 8px;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .no-data {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* ACTIONS BAR */
+  .actions-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--green-bg);
+    border: 1px solid var(--green-border);
+    color: var(--green);
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 300;
+    transform: translateY(60px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(.16,1,.3,1);
+    pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .summary-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 560px) {
+    .container { padding: 20px 16px; }
+    .health-card { flex-direction: column; gap: 16px; }
+    .summary-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .inputs-row { gap: 8px; }
+    .input-field { width: 90px; }
+    .report-grid { grid-template-columns: 1fr; }
+    .header-inner { height: auto; padding: 12px 0; flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">🌭</div>
+      <div class="logo-text">
+        <span class="logo-name">Dogão do Brandão</span>
+        <span class="logo-sub">Gestão de Estoque</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="badge-date" id="currentDate"></span>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="page-title">CALCULADORA INTELIGENTE</div>
+  <div class="page-sub">Monitore, analise e tome decisões com base no seu estoque em tempo real.</div>
+
+  <!-- HEALTH INDICATOR -->
+  <div class="health-card">
+    <div>
+      <div class="health-label">Saúde do Estoque</div>
+      <div class="health-score" id="healthScore">—</div>
+      <div class="health-text" id="healthLabel">Insira os dados para calcular</div>
+    </div>
+    <div class="health-bar-wrap">
+      <div class="health-bar-track">
+        <div class="health-bar-fill" id="healthBarFill"></div>
+      </div>
+      <div class="health-segments">
+        <span>Crítico</span>
+        <span>50%</span>
+        <span>Atenção</span>
+        <span>80%</span>
+        <span>Ideal</span>
+        <span>120%</span>
+        <span>Excesso</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUMMARY CARDS -->
+  <div class="summary-grid">
+    <div class="summary-card critical">
+      <div class="summary-icon">🔴</div>
+      <div class="summary-count" id="countCritical">0</div>
+      <div class="summary-label">Crítico</div>
+    </div>
+    <div class="summary-card attention">
+      <div class="summary-icon">🟡</div>
+      <div class="summary-count" id="countAttention">0</div>
+      <div class="summary-label">Atenção</div>
+    </div>
+    <div class="summary-card ok">
+      <div class="summary-icon">🟢</div>
+      <div class="summary-count" id="countOk">0</div>
+      <div class="summary-label">Adequado</div>
+    </div>
+    <div class="summary-card excess">
+      <div class="summary-icon">🔵</div>
+      <div class="summary-count" id="countExcess">0</div>
+      <div class="summary-label">Excesso</div>
+    </div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="actions-bar">
+    <button class="btn btn-primary" onclick="calcular()">⚡ Analisar Estoque</button>
+    <button class="btn btn-outline" onclick="abrirRelatorio()">📋 Gerar Relatório</button>
+    <button class="btn btn-outline" onclick="resetarValores()">↺ Resetar</button>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- LEFT: PRODUTOS -->
+    <div>
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">ITENS DO ESTOQUE</div>
+            <div class="panel-subtitle">Edite os valores atual e ideal de cada produto</div>
+          </div>
+        </div>
+        <div id="productList"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: SIDEBAR -->
+    <div class="sidebar">
+
+      <!-- PRIORITY -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">PRIORIDADE DE COMPRA</div>
+            <div class="panel-subtitle">Itens mais urgentes primeiro</div>
+          </div>
+        </div>
+        <div id="priorityList" class="priority-list">
+          <div class="no-data">Clique em "Analisar Estoque"</div>
+        </div>
+      </div>
+
+      <!-- MINI CHART -->
+      <div class="panel chart-panel">
+        <div class="chart-header">% ESTOQUE vs IDEAL</div>
+        <div class="mini-chart" id="miniChart">
+          <div class="no-data" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">—</div>
+        </div>
+      </div>
+
+      <!-- RECOMMENDATIONS -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">RECOMENDAÇÕES</div>
+            <div class="panel-subtitle">Insights automáticos da análise</div>
+          </div>
+        </div>
+        <div id="recList" class="rec-list">
+          <div class="no-data">Aguardando análise...</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- REPORT MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">📋 RELATÓRIO GERENCIAL</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:3px;">Dogão do Brandão — Análise Completa do Estoque</div>
+      </div>
+      <button class="modal-close" onclick="fecharRelatorio()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody">
+      <div class="no-data">Analise o estoque para gerar o relatório.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="fecharRelatorio()">Fechar</button>
+      <button class="btn btn-primary" onclick="imprimirRelatorio()">🖨️ Imprimir</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PRODUTOS = [
+  { id:'paes',       emoji:'🍞', nome:'Pães',             unidade:'un',    atual:120, ideal:250 },
+  { id:'salsichas',  emoji:'🌭', nome:'Salsichas',        unidade:'un',    atual:110, ideal:250 },
+  { id:'queijo',     emoji:'🧀', nome:'Queijo',           unidade:'fatias',atual:80,  ideal:150 },
+  { id:'molho',      emoji:'🥫', nome:'Molho Especial',   unidade:'L',     atual:6,   ideal:10  },
+  { id:'batata',     emoji:'🥔', nome:'Batata Palha',     unidade:'kg',    atual:4,   ideal:8   },
+  { id:'refri',      emoji:'🥤', nome:'Refrigerantes',    unidade:'un',    atual:60,  ideal:40  },
+  { id:'embalagens', emoji:'📦', nome:'Embalagens',       unidade:'un',    atual:200, ideal:300 },
+  { id:'guardanapos',emoji:'🧻', nome:'Guardanapos',      unidade:'un',    atual:150, ideal:200 },
+];
+
+let estado = [];
+let jaAnalisou = false;
+
+function getStatus(pct) {
+  if (pct < 50)  return { key:'critical', dot:'🔴', label:'CRÍTICO',  badgeClass:'badge-critical', fillClass:'fill-critical', msg:'Reposição urgente. Existe risco de falta de produto.' };
+  if (pct < 80)  return { key:'attention',dot:'🟡', label:'ATENÇÃO',  badgeClass:'badge-attention', fillClass:'fill-attention', msg:'Planeje uma nova compra nos próximos dias.' };
+  if (pct <= 120) return { key:'ok',      dot:'🟢', label:'ADEQUADO', badgeClass:'badge-ok',       fillClass:'fill-ok',       msg:'Quantidade dentro da faixa recomendada.' };
+  return           { key:'excess',        dot:'🔵', label:'EXCESSO',  badgeClass:'badge-excess',   fillClass:'fill-excess',   msg:'Há risco de desperdício ou vencimento. Avalie promoções e redução de compras.' };
+}
+
+function renderProdutos() {
+  const list = document.getElementById('productList');
+  list.innerHTML = '';
+  PRODUTOS.forEach((p, i) => {
+    const row = document.createElement('div');
+    row.className = 'product-row';
+    row.id = 'row-' + p.id;
+
+    const atualVal = estado[i]?.atual ?? p.atual;
+    const idealVal = estado[i]?.ideal ?? p.ideal;
+    const pct      = idealVal > 0 ? (atualVal / idealVal) * 100 : 0;
+    const st       = getStatus(pct);
+    const fillPct  = Math.min(pct, 150);
+
+    row.innerHTML = `
+      <div class="row-top">
+        <div class="product-name">
+          <span class="product-emoji">${p.emoji}</span>
+          <span>${p.nome}</span>
+        </div>
+        <span class="status-badge ${st.badgeClass}" id="badge-${p.id}">${st.dot} ${st.label}</span>
+      </div>
+      <div class="inputs-row">
+        <div class="input-group">
+          <label class="input-label">Estoque Atual (${p.unidade})</label>
+          <input class="input-field" type="number" min="0" id="atual-${p.id}" value="${atualVal}" oninput="onInput('${p.id}', ${i})" placeholder="0">
+        </div>
+        <div class="input-group">
+          <label class="input-label">Quantidade Ideal (${p.unidade})</label>
+          <input class="input-field" type="number" min="1" id="ideal-${p.id}" value="${idealVal}" oninput="onInput('${p.id}', ${i})" placeholder="0">
+        </div>
+        <div class="input-group" style="flex:1;min-width:80px;">
+          <label class="input-label">Cobertura</label>
+          <div style="padding:8px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;font-weight:600;" id="pct-${p.id}">${pct.toFixed(0)}%</div>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-track">
+          <div class="progress-fill ${st.fillClass}" id="fill-${p.id}" style="width:${Math.min(fillPct, 100)}%"></div>
+        </div>
+        <span class="progress-pct" id="pctLabel-${p.id}" style="color:${pct<50?'var(--red)':pct<80?'var(--yellow)':pct<=120?'var(--green)':'var(--blue)'}">${pct.toFixed(0)}%</span>
+      </div>
+      <div class="row-msg" id="msg-${p.id}">${st.msg}</div>
+    `;
+    list.appendChild(row);
+  });
+  initEstado();
+}
+
+function initEstado() {
+  if (estado.length === 0) {
+    estado = PRODUTOS.map(p => ({ atual: p.atual, ideal: p.ideal }));
+  }
+}
+
+function onInput(id, i) {
+  const atual = parseFloat(document.getElementById('atual-'+id).value) || 0;
+  const ideal = parseFloat(document.getElementById('ideal-'+id).value) || 1;
+  estado[i] = { atual, ideal };
+  atualizarRow(id, i, atual, ideal);
+  if (jaAnalisou) calcular();
+}
+
+function atualizarRow(id, i, atual, ideal) {
+  const pct  = ideal > 0 ? (atual / ideal) * 100 : 0;
+  const st   = getStatus(pct);
+  const fill = Math.min(pct, 100);
+
+  const badge    = document.getElementById('badge-'+id);
+  const fillEl   = document.getElementById('fill-'+id);
+  const pctEl    = document.getElementById('pct-'+id);
+  const pctLabel = document.getElementById('pctLabel-'+id);
+  const msgEl    = document.getElementById('msg-'+id);
+
+  if (badge)    { badge.className='status-badge '+st.badgeClass; badge.textContent=st.dot+' '+st.label; }
+  if (fillEl)   { fillEl.className='progress-fill '+st.fillClass; fillEl.style.width=fill+'%'; }
+  if (pctEl)    pctEl.textContent = pct.toFixed(0)+'%';
+  if (pctLabel) { pctLabel.textContent=pct.toFixed(0)+'%'; pctLabel.style.color=pct<50?'var(--red)':pct<80?'var(--yellow)':pct<=120?'var(--green)':'var(--blue)'; }
+  if (msgEl)    msgEl.textContent = st.msg;
+}
+
+function calcular() {
+  jaAnalisou = true;
+  let counts = { critical:0, attention:0, ok:0, excess:0 };
+  let scores  = [];
+  let gaps    = [];
+
+  PRODUTOS.forEach((p, i) => {
+    const atual = parseFloat(document.getElementById('atual-'+p.id)?.value) || 0;
+    const ideal = parseFloat(document.getElementById('ideal-'+p.id)?.value) || 1;
+    estado[i] = { atual, ideal };
+    const pct  = (atual / ideal) * 100;
+    const st   = getStatus(pct);
+    counts[st.key]++;
+    scores.push(Math.min(pct, 120));
+    if (pct < 100) gaps.push({ nome: p.nome, emoji: p.emoji, falta: ideal - atual, pct, id: p.id });
+    atualizarRow(p.id, i, atual, ideal);
+  });
+
+  // Summary
+  document.getElementById('countCritical').textContent = counts.critical;
+  document.getElementById('countAttention').textContent = counts.attention;
+  document.getElementById('countOk').textContent = counts.ok;
+  document.getElementById('countExcess').textContent = counts.excess;
+
+  // Health
+  const avgScore = scores.reduce((a,b)=>a+b,0)/scores.length;
+  const health   = Math.round((avgScore / 120) * 100);
+  const healthEl = document.getElementById('healthScore');
+  const healthBarFill = document.getElementById('healthBarFill');
+  const healthLabel   = document.getElementById('healthLabel');
+
+  healthEl.textContent = health + '%';
+  healthBarFill.style.width = Math.min(health, 100) + '%';
+
+  if (health >= 90)     { healthEl.style.color='var(--green)';  healthLabel.textContent='🟢 Excelente — Estoque bem gerenciado'; }
+  else if (health >= 75){ healthEl.style.color='var(--accent)'; healthLabel.textContent='🟡 Bom — Alguns itens merecem atenção'; }
+  else if (health >= 55){ healthEl.style.color='var(--yellow)'; healthLabel.textContent='🟠 Atenção — Verifique os itens críticos'; }
+  else                  { healthEl.style.color='var(--red)';    healthLabel.textContent='🔴 Crítico — Estoque em situação de risco'; }
+
+  // Priority
+  renderPriority(gaps);
+
+  // Chart
+  renderChart();
+
+  // Recommendations
+  renderRecommendations(counts, gaps);
+
+  showToast('✅ Análise concluída com sucesso!');
+}
+
+function renderPriority(gaps) {
+  const container = document.getElementById('priorityList');
+  gaps.sort((a,b) => a.pct - b.pct);
+  const top3 = gaps.slice(0, 5);
+  if (top3.length === 0) {
+    container.innerHTML = '<div class="no-data">✅ Todos os itens estão em nível adequado!</div>';
+    return;
+  }
+  container.innerHTML = top3.map((g, idx) => {
+    const isCrit = g.pct < 50;
+    const barPct = Math.max(0, Math.min(100, 100 - g.pct));
+    return `
+      <div class="priority-item">
+        <div class="priority-rank">${idx+1}</div>
+        <div class="priority-info">
+          <div class="priority-name">${g.emoji} ${g.nome}</div>
+          <div class="priority-need ${isCrit?'':'attention'}">+ ${g.falta.toFixed(1)} ${getUnidade(g.id)} em falta</div>
+          <div class="priority-bar-track"><div class="priority-bar-fill" style="width:${barPct}%;background:${isCrit?'var(--red)':'var(--yellow)'}"></div></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function getUnidade(id) {
+  return PRODUTOS.find(p=>p.id===id)?.unidade || 'un';
+}
+
+function renderChart() {
+  const chart = document.getElementById('miniChart');
+  const bars = PRODUTOS.map((p, i) => {
+    const atual = estado[i]?.atual ?? p.atual;
+    const ideal = estado[i]?.ideal ?? p.ideal;
+    const pct   = ideal > 0 ? Math.min((atual/ideal)*100, 150) : 0;
+    const st    = getStatus(pct > 150 ? 150 : pct);
+    const colorMap = { critical:'var(--red)', attention:'var(--yellow)', ok:'var(--green)', excess:'var(--blue)' };
+    const hPx  = Math.max(4, Math.round((pct / 150) * 68));
+    const abbr = p.nome.split(' ')[0].substring(0,4);
+    return `
+      <div class="chart-bar-wrap">
+        <div class="chart-bar" style="height:${hPx}px;background:${colorMap[st.key]};opacity:0.85;"></div>
+        <div class="chart-label">${abbr}</div>
+      </div>
+    `;
+  });
+  chart.innerHTML = bars.join('');
+}
+
+function renderRecommendations(counts, gaps) {
+  const container = document.getElementById('recList');
+  const recs = [];
+
+  const criticals  = PRODUTOS.filter((p,i)=>{ const pct=(estado[i]?.atual/estado[i]?.ideal)*100; return pct<50; });
+  const attentions = PRODUTOS.filter((p,i)=>{ const pct=(estado[i]?.atual/estado[i]?.ideal)*100; return pct>=50&&pct<80; });
+  const excesses   = PRODUTOS.filter((p,i)=>{ const pct=(estado[i]?.atual/estado[i]?.ideal)*100; return pct>120; });
+  const oks        = PRODUTOS.filter((p,i)=>{ const pct=(estado[i]?.atual/estado[i]?.ideal)*100; return pct>=80&&pct<=120; });
+
+  if (criticals.length > 0) {
+    recs.push({ icon:'🚨', text:`<strong>${criticals.map(p=>p.nome).join(' e ')}</strong> estão abaixo do nível mínimo recomendado e devem ser <strong>comprados imediatamente</strong>.` });
+  }
+  if (attentions.length > 0) {
+    recs.push({ icon:'⚠️', text:`<strong>${attentions.map(p=>p.nome).join(' e ')}</strong> estão em nível de atenção. Planeje a reposição nos próximos dias.` });
+  }
+  if (excesses.length > 0) {
+    recs.push({ icon:'📉', text:`O estoque de <strong>${excesses.map(p=>p.nome).join(' e ')}</strong> está acima do recomendado. Considere reduzir o próximo pedido ou criar promoções.` });
+  }
+  if (oks.length > 0) {
+    recs.push({ icon:'✅', text:`<strong>${oks.map(p=>p.nome).join(', ')}</strong> ${oks.length===1?'está':'estão'} em nível adequado. Mantenha o ritmo de compras.` });
+  }
+  if (recs.length === 0) {
+    container.innerHTML = '<div class="no-data">Nenhuma recomendação disponível.</div>';
+    return;
+  }
+  container.innerHTML = recs.map(r=>`
+    <div class="rec-item">
+      <span class="rec-icon">${r.icon}</span>
+      <span class="rec-text">${r.text}</span>
+    </div>
+  `).join('');
+}
+
+function abrirRelatorio() {
+  if (!jaAnalisou) { calcular(); }
+  const modal = document.getElementById('modalOverlay');
+  const body  = document.getElementById('modalBody');
+
+  const criticals  = PRODUTOS.filter((p,i)=>{ const pct=(estado[i]?.atual/estado[i]?.ideal)*100; return pct<50; });
+  const attentions = PRODUTOS.filter((p,i)=>{ const pct=(estado[i]?.atual/estado[i]?.ideal)*100; return pct>=50&&pct<80; });
+  const excesses   = PRODUTOS.filter((p,i)=>{ const pct=(estado[i]?.atual/estado[i]?.ideal)*100; return pct>120; });
+  const oks        = PRODUTOS.filter((p,i)=>{ const pct=(estado[i]?.atual/estado[i]?.ideal)*100; return pct>=80&&pct<=120; });
+
+  const health     = parseInt(document.getElementById('healthScore').textContent) || 0;
+  const healthText = document.getElementById('healthLabel').textContent;
+  const now        = new Date().toLocaleDateString('pt-BR', { day:'2-digit', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' });
+
+  const comprarItems = PRODUTOS.map((p,i)=>{
+    const atual=estado[i]?.atual??p.atual; const ideal=estado[i]?.ideal??p.ideal;
+    const pct=(atual/ideal)*100;
+    return pct<80 ? { ...p, falta:(ideal-atual).toFixed(1), pct } : null;
+  }).filter(Boolean).sort((a,b)=>a.pct-b.pct);
+
+  body.innerHTML = `
+    <div class="report-section">
+      <div class="report-section-title">📊 SITUAÇÃO ATUAL DO ESTOQUE</div>
+      <div class="report-grid">
+        <div class="report-item">
+          <div class="report-item-label">Saúde Geral</div>
+          <div class="report-item-value" style="color:${health>=90?'var(--green)':health>=75?'var(--accent)':health>=55?'var(--yellow)':'var(--red)'};">${health}% — ${healthText.replace(/.*—\s*/,'')}</div>
+        </div>
+        <div class="report-item">
+          <div class="report-item-label">Data da Análise</div>
+          <div class="report-item-value">${now}</div>
+        </div>
+        <div class="report-item">
+          <div class="report-item-label">Total de Itens</div>
+          <div class="report-item-value">${PRODUTOS.length} produtos monitorados</div>
+        </div>
+        <div class="report-item">
+          <div class="report-item-label">Itens no Nível Ideal</div>
+          <div class="report-item-value" style="color:var(--green)">${oks.length} de ${PRODUTOS.length}</div>
+        </div>
+      </div>
+    </div>
+
+    ${criticals.length>0?`
+    <div class="report-section">
+      <div class="report-section-title">🚨 PRINCIPAIS RISCOS — ITENS CRÍTICOS</div>
+      <ul class="report-list">
+        ${criticals.map(p=>`<li><span class="li-icon">🔴</span><div><strong>${p.nome}</strong>: Estoque atual ${estado[PRODUTOS.indexOf(p)]?.atual} ${p.unidade} — abaixo de 50% do ideal. Risco imediato de ruptura de estoque.</div></li>`).join('')}
+      </ul>
+    </div>
+    `:''}
+
+    ${comprarItems.length>0?`
+    <div class="report-section">
+      <div class="report-section-title">🛒 PRODUTOS QUE PRECISAM SER COMPRADOS</div>
+      <ul class="report-list">
+        ${comprarItems.map((p,idx)=>`<li><span class="li-icon">${idx===0?'🥇':idx===1?'🥈':'🥉'}</span><div><strong>${p.emoji} ${p.nome}</strong>: Faltam <strong>${p.falta} ${p.unidade}</strong> para atingir o nível ideal. Cobertura atual: ${parseFloat(p.pct).toFixed(0)}%.</div></li>`).join('')}
+      </ul>
+    </div>
+    `:''}
+
+    ${excesses.length>0?`
+    <div class="report-section">
+      <div class="report-section-title">📦 PRODUTOS COM EXCESSO DE ESTOQUE</div>
+      <ul class="report-list">
+        ${excesses.map(p=>{
+          const i=PRODUTOS.indexOf(p); const pct=((estado[i]?.atual/estado[i]?.ideal)*100).toFixed(0);
+          return `<li><span class="li-icon">🔵</span><div><strong>${p.nome}</strong>: ${pct}% do ideal. Reduza o próximo pedido e considere promoções para evitar desperdícios.</div></li>`;
+        }).join('')}
+      </ul>
+    </div>
+    `:''}
+
+    <div class="report-section">
+      <div class="report-section-title">📋 PLANO DE AÇÃO RECOMENDADO</div>
+      <ul class="report-list">
+        ${criticals.length>0?`<li><span class="li-icon">1️⃣</span><div><strong>AÇÃO IMEDIATA:</strong> Comprar ${criticals.map(p=>p.nome).join(', ')} com urgência para evitar ruptura de estoque.</div></li>`:''}
+        ${attentions.length>0?`<li><span class="li-icon">2️⃣</span><div><strong>CURTO PRAZO (próximos 2-3 dias):</strong> Programar reposição de ${attentions.map(p=>p.nome).join(', ')}.</div></li>`:''}
+        ${excesses.length>0?`<li><span class="li-icon">3️⃣</span><div><strong>GESTÃO DE EXCESSO:</strong> Reduzir pedidos de ${excesses.map(p=>p.nome).join(', ')} e avaliar ações promocionais.</div></li>`:''}
+        ${oks.length>0?`<li><span class="li-icon">✅</span><div><strong>MANTER:</strong> ${oks.map(p=>p.nome).join(', ')} estão adequados — manter o ritmo atual de compras.</div></li>`:''}
+        <li><span class="li-icon">🔁</span><div><strong>ROTINA:</strong> Revisar o estoque diariamente e ajustar os níveis ideais conforme a demanda sazonal.</div></li>
+      </ul>
+    </div>
+  `;
+
+  modal.classList.add('open');
+}
+
+function fecharRelatorio() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function imprimirRelatorio() {
+  window.print();
+}
+
+function resetarValores() {
+  estado = [];
+  jaAnalisou = false;
+  PRODUTOS.forEach(p => {
+    const atual = document.getElementById('atual-'+p.id);
+    const ideal = document.getElementById('ideal-'+p.id);
+    if (atual) atual.value = p.atual;
+    if (ideal) ideal.value = p.ideal;
+  });
+  estado = PRODUTOS.map(p=>({atual:p.atual, ideal:p.ideal}));
+
+  document.getElementById('countCritical').textContent = '0';
+  document.getElementById('countAttention').textContent = '0';
+  document.getElementById('countOk').textContent = '0';
+  document.getElementById('countExcess').textContent = '0';
+  document.getElementById('healthScore').textContent = '—';
+  document.getElementById('healthScore').style.color = 'var(--accent)';
+  document.getElementById('healthLabel').textContent = 'Insira os dados para calcular';
+  document.getElementById('healthBarFill').style.width = '0%';
+  document.getElementById('priorityList').innerHTML = '<div class="no-data">Clique em "Analisar Estoque"</div>';
+  document.getElementById('miniChart').innerHTML = '<div class="no-data" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">—</div>';
+  document.getElementById('recList').innerHTML = '<div class="no-data">Aguardando análise...</div>';
+
+  renderProdutos();
+  showToast('↺ Valores resetados para o padrão.');
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(()=>toast.classList.remove('show'), 3000);
+}
+
+function setDate() {
+  const now = new Date();
+  const opts = { weekday:'short', day:'2-digit', month:'short', year:'numeric' };
+  document.getElementById('currentDate').textContent = now.toLocaleDateString('pt-BR', opts);
+}
+
+// CLOSE MODAL ON OVERLAY CLICK
+document.getElementById('modalOverlay').addEventListener('click', function(e){
+  if (e.target === this) fecharRelatorio();
+});
+
+// INIT
+setDate();
+renderProdutos();
+// Auto-calculate on load
+setTimeout(calcular, 300);
+</script>
+</body>
+</html>
